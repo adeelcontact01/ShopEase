@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - ShopEase</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .details-container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 25px;
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .details-container img {
+            width: 45%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .details-info {
+            flex: 1;
+        }
+
+        .details-info h1 {
+            margin-bottom: 15px;
+        }
+
+        .details-info .price {
+            font-size: 25px;
+            color: #6254e8;
+            font-weight: bold;
+        }
+
+        .details-info button {
+            padding: 14px 25px;
+            background: #6254e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 650px) {
+            .details-container {
+                flex-direction: column;
+                margin: 20px;
+            }
+
+            .details-container img {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>ShopEase</h2>
+        
+<a href="index.html" class="back-home-btn">
+    ← Back to Home
+</a>
+
+    </header>
+
+    <div class="details-container" id="productDetails">
+        Loading product details...
+    </div>
+
+    <script>
+        async function loadProductDetails() {
+            const container = document.getElementById("productDetails");
+
+            const params = new URLSearchParams(window.location.search);
+            const productId = params.get("id");
+
+            if (!productId) {
+                container.textContent = "Product ID not found.";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/products");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load products");
+                }
+
+                const products = await response.json();
+
+                const product = products.find(item => item.id === productId);
+
+                if (!product) {
+                    container.textContent = "Product not found.";
+                    return;
+                }
+
+                container.innerHTML = `
+                    <img src="${product.image || 'https://placehold.co/400x300'}"
+                         alt="${product.name}">
+
+                    <div class="details-info">
+                        <h1>${product.name}</h1>
+                        <p class="price">Rs. ${product.price.toLocaleString()}</p>
+                        <p>${product.description || "No description available."}</p>
+                        <p><strong>Category:</strong> ${product.category}</p>
+                        <button id="addToCartButton">Add to Cart</button>
+                    </div>
+                `;
+
+                
+document.getElementById("addToCartButton").addEventListener("click", () => {
+    let cart = JSON.parse(localStorage.getItem("shopEaseCart")) || [];
+
+    const existingProduct = cart.find(item => item.name === product.name);
+
+    if (existingProduct) {
+        existingProduct.quantity++;
+    } else {
+        cart.push({
+            name: product.name,
+            price: product.price,
+            quantity: 1
+        });
+    }
+
+    localStorage.setItem("shopEaseCart", JSON.stringify(cart));
+
+    alert("Product added to cart successfully!");
+});
+
+
+            } catch (error) {
+                container.textContent = "Error loading product details.";
+                console.error(error);
+            }
+        }
+
+        loadProductDetails();
+    </script>
+
+</body>
+</html>

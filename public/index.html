@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEase - Online Shopping</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+<header class="navbar">
+    <div class="logo">Shop<span>Ease</span></div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#products">Products</a>
+        <a href="#categories">Categories</a>
+        <a href="#contact">Contact</a>
+
+        <a href="login.html" id="loginLink">Login</a>
+        <a href="register.html" id="registerLink">Register</a>
+        <a href="my-orders.html" id="myOrdersLink" hidden>My Orders</a>
+    </nav>
+
+    <div class="navbar-actions">
+        <!-- Cart aur Cart Panel ko yahan rakhein -->
+        <button
+            id="logoutButton"
+            class="nav-logout-btn"
+            onclick="logoutCustomer()"
+            hidden>
+            Logout
+        </button>
+</nav>
+
+        
+<div class="navbar-actions">
+
+    <div class="cart" onclick="toggleCart()">
+        🛒 Cart <span id="cart-count">0</span>
+    </div>
+
+    <div id="cart-panel" class="cart-panel" hidden>
+        <h2>Your Shopping Cart</h2>
+
+        <div id="cart-items"></div>
+
+        <h3 id="cart-total">Total: Rs. 0</h3>
+
+        <button onclick="goToCheckout()">Proceed to Checkout</button>
+
+        <button onclick="toggleCart()">Continue Shopping</button>
+    </div>
+
+    <button
+        id="logoutButton"
+        class="nav-logout-btn"
+        onclick="logoutCustomer()"
+        hidden>
+        Logout
+    </button>
+
+</div>
+
+
+</div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <p class="tagline">WELCOME TO SHOPEASE</p>
+            <h1>Discover Your<br>Perfect Shopping Experience</h1>
+            <p>Find amazing products at amazing prices.</p>
+            <a href="#products" class="shop-btn">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories" id="categories">
+        
+<h2>Shop By Category</h2>
+
+<div class="category-list">
+    <div class="category" onclick="filterCategory('Electronics')">
+        📱 Electronics
+    </div>
+
+    <div class="category" onclick="filterCategory('Fashion')">
+        👕 Fashion
+    </div>
+
+    <div class="category" onclick="filterCategory('Accessories')">
+        ⌚ Accessories
+    </div>
+
+    <div class="category" onclick="filterCategory('Home')">
+        🏠 Home
+    </div>
+</div>
+
+    </section>
+
+    <!-- Products -->
+    <section class="products" id="products">
+        <h2>Featured Products</h2>
+        <p class="subtitle">Explore our latest collection</p>
+
+        <div class="product-grid">
+
+            <div class="product-card">
+                <img src="https://placehold.co/400x300?text=Headphones"
+                     alt="Wireless Headphones">
+                <h3>Wireless Headphones</h3>
+                <p class="price">Rs. 4,500</p>
+                <button onclick="addToCart('Wireless Headphones', 4500)">
+                Add to Cart
+                </button>
+            </div>
+
+            <div class="product-card">
+                <img src="https://placehold.co/400x300?text=Smart+Watch"
+                     alt="Smart Watch">
+                <h3>Smart Watch</h3>
+                <p class="price">Rs. 6,000</p>
+                <button onclick="addToCart('Smart Watch', 6000)">
+                Add to Cart
+                </button>
+            </div>
+
+            <div class="product-card">
+                <img src="https://placehold.co/400x300?text=Sneakers"
+                     alt="Running Shoes">
+                <h3>Running Shoes</h3>
+                <p class="price">Rs. 5,200</p>
+                <button onclick="addToCart('Running Shoes', 5200)">
+                Add to Cart
+                </button>
+            </div>
+
+            <div class="product-card">
+                <img src="https://placehold.co/400x300?text=Backpack"
+                     alt="Travel Backpack">
+                <h3>Travel Backpack</h3>
+                <p class="price">Rs. 3,000</p>
+                <button onclick="addToCart('Travel Backpack', 3000)">
+                Add to Cart
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <h2>ShopEase</h2>
+        <p>Your shopping, our priority.</p>
+        <p>© 2026 ShopEase. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+function goToCheckout() {
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    window.location.href = "checkout.html";
+}

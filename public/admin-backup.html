@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ShopEase</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .refresh-btn {
+            background: #6254e8;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .order-card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .order-card p {
+            margin: 9px 0;
+        }
+
+        .order-status {
+            display: inline-block;
+            background: #fff0c2;
+            color: #805b00;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .order-products {
+            background: #f5f4ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .order-total {
+            font-weight: bold;
+            color: #6254e8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-container">
+
+        <div class="admin-header">
+            <div>
+                <h1>ShopEase Admin Dashboard</h1>
+                <p>Manage and view customer orders</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+    <button class="refresh-btn" onclick="loadOrders()">
+        Refresh Orders
+    </button>
+
+    <button
+        onclick="logoutAdmin()"
+        style="background: #e74c3c; color: white; border: none; padding: 11px 20px; border-radius: 6px; cursor: pointer;"
+    >
+        Logout
+    </button>
+
+</div>
+        </div>
+<!-- Product Management Section -->
+<div class="order-card">
+
+    <h2>Product Management</h2>
+    <h3>Add New Product</h3>
+
+    <form id="productForm">
+
+        <input
+            type="text"
+            id="productName"
+            placeholder="Product Name"
+            required
+            style="width: 100%; padding: 12px; margin: 8px 0;"
+        >
+
+        <input
+            type="number"
+            id="productPrice"
+            placeholder="Product Price"
+            min="1"
+            step="0.01"
+            required
+            style="width: 100%; padding: 12px; margin: 8px 0;"
+        >
+
+        <input
+           <div style="margin: 12px 0;">
+
+    <label><strong>Product Image:</strong></label>
+
+    <input
+        type="file"
+        id="productImageFile"
+        accept="image/jpeg,image/png,image/webp"
+        style="display: block; margin-top: 10px;"
+    >
+
+    <img
+        id="imagePreview"
+        style="width: 120px; margin-top: 10px; display: none;"
+    >
+
+</div>
+        >
+
+        <input
+            type="text"
+            id="productCategory"
+            placeholder="Category"
+            style="width: 100%; padding: 12px; margin: 8px 0;"
+        >
+
+        <textarea
+            id="productDescription"
+            placeholder="Product Description"
+            style="width: 100%; padding: 12px; margin: 8px 0;"
+        ></textarea>
+
+        <button type="submit" class="refresh-btn">
+            Add Product
+        </button>
+
+    </form>
+
+    <p id="productMessage"></p>
+
+    <hr style="margin: 20px 0;">
+
+<h3>All Products</h3>
+
+<div id="productsContainer">
+    Loading Products...
+</div>
+
+</div>
+        <h2 id="orderCount">Loading Orders...</h2>
+
+        <div id="ordersContainer"></div>
+
+    </div>
+
+    <script>
+
+        // Product Image Upload
+let uploadedImagePath = "";
+
+document.getElementById("productImageFile").addEventListener("change", async function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const preview = document.getElementById("imagePreview");
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        alert("Only JPG, PNG and WEBP images are allowed.");
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Image size must be less than 5 MB.");
+        this.value = "";
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+
+    const formData = new FormData();
+    formData.append("productImage", file);
+
+    try {
+        const response = await fetch("/api/upload-image", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Image upload failed.");
+        }
+
+        uploadedImagePath = result.image;
+
+        alert("Image uploaded successfully!");
+
+    } catch (error) {
+        alert(error.message);
+        uploadedImagePath = "";
+        this.value = "";
+        preview.style.display = "none";
+    }
+});
+
+// Add New Product
+document.getElementById("productForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const product = {
+        name: document.getElementById("productName").value.trim(),
+        price: Number(document.getElementById("productPrice").value),
+        image: uploadedImagePath,
+        category: document.getElementById("productCategory").value.trim(),
+        description: document.getElementById("productDescription").value.trim()
+    };
+
+    const message = document.getElementById("productMessage");
+
+    try {
+        const response = await fetch("/api/products", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(product)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Product could not be added.");
+        }
+
+        message.textContent = "Product added successfully!";
+        message.style.color = "green";
+
+        document.getElementById("productForm").reset();
+        uploadedImagePath = "";
+document.getElementById("imagePreview").style.display = "none";
+document.getElementById("productImageFile").value = "";
+        loadProducts();
+
+    } catch (error) {
+        message.textContent = error.message;
+        message.style.color = "red";
+    }
+});
+
+// Load All Products
+async function loadProducts() {
+    const container = document.getElementById("productsContainer");
+
+    container.textContent = "Loading products...";
+
+    try {
+        const response = await fetch("/api/products");
+
+        if (!response.ok) {
+            throw new Error("Failed to load products");
+        }
+
+        const products = await response.json();
+
+        container.innerHTML = "";
+
+        if (products.length === 0) {
+            container.textContent = "No products found.";
+            return;
+        }
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+
+            card.style.cssText =
+                "border: 1px solid #ddd; padding: 15px; margin: 12px 0; border-radius: 8px;";
+
+                const img = document.createElement("img");
+
+img.src = product.image || "https://placehold.co/150";
+img.alt = product.name;
+
+img.style.width = "120px";
+img.style.height = "120px";
+img.style.objectFit = "contain";
+img.style.display = "block";
+img.style.marginBottom = "10px";
+
+            const name = document.createElement("h4");
+            name.textContent = product.name;
+
+            const price = document.createElement("p");
+            price.textContent = "Price: Rs. " + product.price.toLocaleString();
+
+            const category = document.createElement("p");
+            category.textContent = "Category: " + product.category;
+
+            const description = document.createElement("p");
+            description.textContent = product.description;
+
+            card.append(img, name, price, category, description);
+            // Edit Product Button
+const editBtn = document.createElement("button");
+editBtn.textContent = "Edit";
+editBtn.className = "refresh-btn";
+editBtn.style.marginRight = "10px";
+
+// Delete Product
+async function deleteProduct(productId) {
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this product?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+        const response = await fetch(`/api/products/${productId}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Delete failed");
+        }
+
+        alert("Product deleted successfully!");
+
+        loadProducts();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+editBtn.onclick = () => editProduct(product);
+
+
+
+// Change Product Image Button
+const imageBtn = document.createElement("button");
+imageBtn.textContent = "Change Image";
+imageBtn.className = "refresh-btn";
+imageBtn.style.marginRight = "10px";
+
+const imageInput = document.createElement("input");
+imageInput.type = "file";
+imageInput.accept = "image/jpeg,image/png,image/webp";
+imageInput.style.display = "none";
+
+imageBtn.onclick = () => imageInput.click();
+
+imageInput.onchange = async () => {
+    const file = imageInput.files[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        alert("Only JPG, PNG and WEBP images are allowed.");
+        imageInput.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Image must be less than 5 MB.");
+        imageInput.value = "";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("productImage", file);
+
+    try {
+        const uploadResponse = await fetch("/api/upload-image", {
+            method: "POST",
+            body: formData
+        });
+
+        const uploadResult = await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+            throw new Error(uploadResult.message || "Image upload failed.");
+        }
+
+        const updateResponse = await fetch(`/api/products/${product.id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: product.name,
+                price: product.price,
+                category: product.category,
+                description: product.description,
+                image: uploadResult.image
+            })
+        });
+
+        const updateResult = await updateResponse.json();
+
+        if (!updateResponse.ok) {
+            throw new Error(updateResult.message || "Image update failed.");
+        }
+
+        alert("Product image updated successfully!");
+        loadProducts();
+
+    } catch (error) {
+        alert(error.message);
+    }
+
+    imageInput.value = "";
+};
+
+card.append(imageBtn, imageInput);
+
+
+
+// Delete Product Button
+const deleteBtn = document.createElement("button");
+deleteBtn.textContent = "Delete";
+deleteBtn.style.background = "#e74c3c";
+deleteBtn.style.color = "white";
+deleteBtn.style.border = "none";
+deleteBtn.style.padding = "11px 20px";
+deleteBtn.style.borderRadius = "6px";
+deleteBtn.style.cursor = "pointer";
+
+deleteBtn.onclick = () => deleteProduct(product.id);
+
+card.append(editBtn, deleteBtn);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+    
+
+// Edit Product Details
+async function editProduct(product) {
+    const name = prompt("Enter Product Name:", product.name);
+    if (name === null) return;
+
+    const priceInput = prompt("Enter Product Price:", product.price);
+    if (priceInput === null) return;
+
+    const price = Number(priceInput);
+
+    if (!name.trim() || !Number.isFinite(price) || price <= 0) {
+        alert("Please enter a valid name and price.");
+        return;
+    }
+
+    const category = prompt("Enter Category:", product.category || "");
+    if (category === null) return;
+
+    const description = prompt("Enter Description:", product.description || "");
+    if (description === null) return;
+
+    try {
+        const response = await fetch(`/api/products/${product.id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name.trim(),
+                price,
+                image: product.image || "",
+                category: category.trim(),
+                description: description.trim()
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Update failed");
+        }
+
+        alert("Product details updated successfully!");
+        loadProducts();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+        async function loadOrders() {
+            const container = document.getElementById("ordersContainer");
+            const count = document.getElementById("orderCount");
+
+            container.textContent = "Loading orders...";
+
+            try {
+                const response = await fetch("/api/orders");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load orders");
+                }
+
+                const orders = await response.json();
+
+                count.textContent = "Total Orders: " + orders.length;
+                container.innerHTML = "";
+
+                if (orders.length === 0) {
+                    container.textContent = "No orders found.";
+                    return;
+                }
+
+                orders.forEach(order => {
+                    const card = document.createElement("div");
+                    card.className = "order-card";
+
+                    const date = new Date(order.createdAt).toLocaleString();
+
+                    const products = order.items.map(item =>
+                        `<p>${item.name} — Rs. ${item.price.toLocaleString()} × ${item.quantity}</p>`
+                    ).join("");
+
+                    card.innerHTML = `
+                        <h3>Order #${order._id}</h3>
+                        <p><strong>Customer:</strong> ${escapeHTML(order.customerName)}</p>
+                        <p><strong>Email:</strong> ${escapeHTML(order.customerEmail)}</p>
+                        <p><strong>Address:</strong> ${escapeHTML(order.customerAddress)}</p>
+                        <p><strong>Date:</strong> ${date}</p>
+
+                        <div class="order-products">
+                            <strong>Products:</strong>
+                            ${products}
+                        </div>
+
+                        <p class="order-total">
+                            Total: Rs. ${order.totalAmount.toLocaleString()}
+                        </p>
+
+                        <div>
+    <strong>Status:</strong>
+
+    <select
+        onchange="updateOrderStatus('${order._id}', this.value)"
+        style="padding: 8px; margin: 10px; border-radius: 6px;"
+    >
+        ${["Pending", "Processing", "Shipped", "Delivered", "Cancelled"].map(status => `
+            <option value="${status}" ${order.status === status ? "selected" : ""}>
+                ${status}
+            </option>
+        `).join("")}
+    </select>
+</div>
+                    `;
+
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                container.textContent = error.message;
+                console.error("Admin Dashboard Error:", error);
+            }
+        }
+
+        // Admin Logout
+async function logoutAdmin() {
+    try {
+        const response = await fetch("/api/admin/logout", {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            throw new Error("Logout failed");
+        }
+
+        window.location.href = "/admin-login.html";
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// Update Order Status
+async function updateOrderStatus(orderId, newStatus) {
+    try {
+        const response = await fetch(`/api/orders/${orderId}/status`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                status: newStatus
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Status update failed");
+        }
+
+        alert("Order status updated successfully!");
+
+        loadOrders();
+
+    } catch (error) {
+        alert(error.message);
+        console.error("Status Update Error:", error);
+        loadOrders();
+    }
+}
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        loadOrders();
+        loadProducts();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - ShopEase</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        .order-card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .order-card h3 {
+            color: #2563eb;
+        }
+
+        .order-card p {
+            margin: 8px 0;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #15803d;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        #message {
+            text-align: center;
+            margin: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Orders</h1>
+
+    <a href="index.html" class="back-btn">Back to Shop</a>
+
+    <div id="message">Loading your orders...</div>
+
+    <div id="ordersContainer"></div>
+
+</div>
+
+<script>
+async function loadMyOrders() {
+
+    const message = document.getElementById("message");
+    const container = document.getElementById("ordersContainer");
+
+    try {
+
+        const response = await fetch("/api/customer/orders", {
+            credentials: "same-origin"
+        });
+
+        const orders = await response.json();
+
+        if (response.status === 401) {
+            message.textContent = "Please login to view your orders.";
+            message.innerHTML += ' <a href="login.html">Login Here</a>';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = "Unable to load orders.";
+            return;
+        }
+
+        if (orders.length === 0) {
+            message.textContent = "You have not placed any orders yet.";
+            return;
+        }
+
+        message.textContent = "";
+
+        orders.forEach(order => {
+
+            const card = document.createElement("div");
+            card.className = "order-card";
+
+            const date = new Date(order.createdAt).toLocaleDateString();
+
+            const products = order.items.map(item =>
+                `${item.name} - Rs. ${item.price} x ${item.quantity}`
+            ).join("<br>");
+
+            card.innerHTML = `
+                <h3>Order ID: ${order._id}</h3>
+                <p><strong>Date:</strong> ${date}</p>
+                <p><strong>Products:</strong><br>${products}</p>
+                <p><strong>Total:</strong> Rs. ${order.totalAmount}</p>
+                <p><strong>Status:</strong>
+                    <span class="status">${order.status}</span>
+                </p>
+            `;
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        message.textContent = "Something went wrong while loading orders.";
+
+    }
+}
+
+loadMyOrders();
+</script>
+
+</body>
+</html>

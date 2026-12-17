@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - ShopEase</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .checkout-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .checkout-container input,
+        .checkout-container textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .checkout-container button {
+            padding: 12px 25px;
+            background: #6254e8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .order-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="checkout-container">
+
+        <h1>Checkout</h1>
+
+        <h2>Delivery Information</h2>
+
+        <form id="checkoutForm">
+
+            <input type="text" id="customerName"
+                placeholder="Your Full Name" required>
+
+            <input type="email" id="customerEmail"
+                placeholder="Your Email" required>
+
+            <textarea id="customerAddress"
+                placeholder="Your Delivery Address"
+                rows="4" required></textarea>
+
+            <h2>Order Summary</h2>
+
+            <div id="orderItems"></div>
+
+            <h3 id="orderTotal">Total: Rs. 0</h3>
+
+            <button type="submit">Place Order</button>
+
+        </form>
+
+        <br>
+
+        <a href="index.html">Back to Shopping</a>
+
+    </div>
+
+    <script>
+        const cart = JSON.parse(localStorage.getItem("shopEaseCart")) || [];
+
+        const orderItems = document.getElementById("orderItems");
+        const orderTotal = document.getElementById("orderTotal");
+
+        let total = 0;
+
+        if (cart.length === 0) {
+            orderItems.textContent = "Your cart is empty.";
+            document.querySelector('button[type="submit"]').disabled = true;
+        } else {
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+
+                const div = document.createElement("div");
+                div.className = "order-item";
+
+                const name = document.createElement("p");
+                name.textContent = item.name;
+
+                const details = document.createElement("p");
+                details.textContent =
+                    `Quantity: ${item.quantity} | Rs. ${subtotal.toLocaleString()}`;
+
+                div.append(name, details);
+                orderItems.appendChild(div);
+            });
+        }
+
+        orderTotal.textContent = "Total: Rs. " + total.toLocaleString();
+
+        
+document.getElementById("checkoutForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const customerName = document.getElementById("customerName").value;
+    const customerEmail = document.getElementById("customerEmail").value;
+    const customerAddress = document.getElementById("customerAddress").value;
+
+    const cart = JSON.parse(localStorage.getItem("shopEaseCart")) || [];
+
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                customerName,
+                customerEmail,
+                customerAddress,
+                items: cart
+            })
+        });
+
+        const responseText = await response.text();
+console.log("Server Response:", responseText);
+
+let result;
+
+try {
+    result = JSON.parse(responseText);
+} catch (error) {
+    throw new Error("Server returned HTML instead of JSON. Check browser console.");
+}
+
+        if (!response.ok) {
+            throw new Error(result.message || "Order failed");
+        }
+
+        localStorage.removeItem("shopEaseCart");
+
+        window.location.href = "order-success.html?id=" + result.orderId;
+
+    } catch (error) {
+        alert(error.message);
+        console.error("Checkout Error:", error);
+    }
+});
+
+    </script>
+
+</body>
+</html>
