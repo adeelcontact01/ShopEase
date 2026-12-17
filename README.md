@@ -29,6 +29,12 @@ The application allows customers to browse products, create accounts, add produc
 - Date-Based Order Filters
 - Monthly Sales Chart
 
+## Screenshots
+
+### Home Page
+
+![ShopEase Home Page](screenshots/home-page.png)
+
 ## Technologies Used
 
 **Frontend:**
