@@ -303,7 +303,10 @@ app.get("/", (req, res) => {
 // Products API - Fetch from MongoDB
 app.get("/api/products", async (req, res) => {
     try {
-        const products = await Product.find();
+        const products = await Product.find()
+    .select("name price image description category stock lowStockThreshold")
+    .lean();
+    
 
         const formattedProducts = products.map(product => ({
             id: product._id.toString(),

@@ -85,17 +85,6 @@ function filterCategory(category) {
         behavior: "smooth"
     });
 }
-
-
-        // View Details Button
-        const detailsButton = document.createElement("button");
-        detailsButton.textContent = "View Details";
-        detailsButton.className = "details-button";
-
-        detailsButton.addEventListener("click", () => {
-            window.location.href = `product.html?id=${encodeURIComponent(product.id)}`;
-        });
-
         
 
 
