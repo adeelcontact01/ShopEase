@@ -39,6 +39,14 @@ The application allows customers to browse products, create accounts, add produc
 
 ![ShopEase Products Page](screenshots/products-page.png)
 
+### Customer Login
+
+![ShopEase Customer Login](screenshots/customer-login.png)
+
+### Customer Register
+
+![ShopEase Customer Register](screenshots/customer-register.png)
+
 ## Technologies Used
 
 **Frontend:**
