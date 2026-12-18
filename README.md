@@ -158,7 +158,10 @@ ShopEase/
 
 ## Internship
 
-Developed as part of the **CodeAlpha Full Stack Development Internship**.
+- **Program:** CodeAlpha Full Stack Development Internship
+- **Task:** Task 1 – Simple E-commerce Store
+- **Duration:** 10 December 2026 – 10 January 2027
+- **Mode:** Virtual
 
 ## GitHub Repository
 
