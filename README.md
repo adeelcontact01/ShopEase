@@ -55,6 +55,10 @@ The application allows customers to browse products, create accounts, add produc
 
 ![ShopEase Admin Dashboard](screenshots/admin-dashboard.png)
 
+### Sales Analytics
+
+![ShopEase Sales Analytics](screenshots/sales-analytics.png)
+
 ## Technologies Used
 
 **Frontend:**
