@@ -51,6 +51,10 @@ The application allows customers to browse products, create accounts, add produc
 
 ![ShopEase Shopping Cart](screenshots/shopping-cart.png)
 
+### Admin Dashboard
+
+![ShopEase Admin Dashboard](screenshots/admin-dashboard.png)
+
 ## Technologies Used
 
 **Frontend:**
