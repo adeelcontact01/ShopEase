@@ -132,6 +132,7 @@ The application allows customers to browse products, create accounts, add produc
 ShopEase/
 │
 ├── public/
+├── screenshots/
 │   ├── images/
 │   ├── uploads/
 │   ├── index.html
