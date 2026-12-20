@@ -187,34 +187,16 @@ app.post("/api/customer/login", async (req, res) => {
 });
 
 // Check Customer Session
-app.get("/api/customer/check", async (req, res) => {
-    try {
-        if (!req.session.customerId) {
-            return res.status(401).json({
-                authenticated: false
-            });
-        }
-
-        const customer = await Customer.findById(
-            req.session.customerId
-        ).select("-password");
-
-        if (!customer) {
-            return res.status(401).json({
-                authenticated: false
-            });
-        }
-
-        res.json({
-            authenticated: true,
-            customer
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: "Unable to check customer session."
+app.get("/api/customer/check", (req, res) => {
+    if (!req.session.customerId) {
+        return res.status(401).json({
+            authenticated: false
         });
     }
+
+    res.json({
+        authenticated: true
+    });
 });
 
 // Customer Logout API

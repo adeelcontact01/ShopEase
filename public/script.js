@@ -189,7 +189,9 @@ document.addEventListener("DOMContentLoaded", () => {
 async function updateCustomerNavigation() {
 
     try {
-        const response = await fetch("/api/customer/check");
+        const response = await fetch("/api/customer/check", {
+    cache: "no-store"
+});
 
         const data = await response.json();
 
